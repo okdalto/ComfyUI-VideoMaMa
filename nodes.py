@@ -20,6 +20,7 @@ from .utils import (
     download_model,
     download_file,
     get_sam2_model_info,
+    SVD_FILES,
     locate_model,
     get_sam2,
 )
@@ -92,7 +93,8 @@ class VideoMaMaPipelineLoader:
         base_model_path = download_model(
             repo_id="stabilityai/stable-video-diffusion-img2vid-xt",
             local_dir=base_model_path,
-            description="Stable Video Diffusion base model"
+            description="Stable Video Diffusion base model",
+            allow_patterns=SVD_FILES
         )
 
         unet_checkpoint_path = download_model(

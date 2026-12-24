@@ -37,20 +37,11 @@ Missing models are downloaded from Hugging Face the first time a node needs them
 
 | Model | Folder | Download |
 |---|---|---|
-| [Stable Video Diffusion XT](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt) (base) | `stabilityai/stable-video-diffusion-img2vid-xt/` | 32.6 GB |
+| [Stable Video Diffusion XT](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt) (base) | `stabilityai/stable-video-diffusion-img2vid-xt/` | 1.5 GB |
 | [VideoMaMa](https://huggingface.co/SammyLim/VideoMaMa) (UNet) | `VideoMaMa/` | 6.1 GB |
 | [SAM 2.1](https://huggingface.co/facebook/sam2.1-hiera-large) (optional) | `sam2/` | 0.9 GB (large) |
 
-The automatic download takes the whole Stable Video Diffusion repository, but only five files of it are used (about 1.5 GB). To save the space, download those yourself before the first run:
-
-```bash
-cd ComfyUI/models
-hf download stabilityai/stable-video-diffusion-img2vid-xt \
-    feature_extractor/preprocessor_config.json \
-    image_encoder/config.json image_encoder/model.fp16.safetensors \
-    vae/config.json vae/diffusion_pytorch_model.fp16.safetensors \
-    --local-dir VideoMaMa/stabilityai/stable-video-diffusion-img2vid-xt
-```
+Of the Stable Video Diffusion repository, only the image encoder, the VAE and the image processor settings are downloaded; the nodes use nothing else from it. Versions up to 1.0.2 downloaded all 32.6 GB, and such a folder keeps working.
 
 The path fields in the nodes are relative to `ComfyUI/models/VideoMaMa/`, and a leading `checkpoints/` is ignored. Versions up to 1.0.2 kept the models in `custom_nodes/ComfyUI-VideoMaMa/checkpoints/`; anything already there is still found and used first. An absolute path to an existing folder also works.
 

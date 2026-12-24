@@ -4,7 +4,7 @@ Model download utilities for ComfyUI-VideoMaMa
 
 import os
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 # Check huggingface_hub availability
 try:
@@ -15,18 +15,30 @@ except ImportError:
     print("huggingface_hub not available. Auto-download disabled.")
 
 
+# The files VideoInferencePipeline loads from stabilityai/stable-video-diffusion-img2vid-xt
+SVD_FILES = [
+    "feature_extractor/preprocessor_config.json",
+    "image_encoder/config.json",
+    "image_encoder/model.fp16.safetensors",
+    "vae/config.json",
+    "vae/diffusion_pytorch_model.fp16.safetensors",
+]
+
+
 def download_model(
     repo_id: str,
     local_dir: str,
-    description: str = "model"
+    description: str = "model",
+    allow_patterns: Optional[List[str]] = None
 ) -> str:
     """
-    Download a model from Hugging Face Hub.
+    Download a model from Hugging Face Hub. An existing folder is used as it is.
 
     Args:
         repo_id: Hugging Face repository ID (e.g., "stabilityai/stable-video-diffusion-img2vid-xt")
         local_dir: Local directory to save the model
         description: Human-readable description for logging
+        allow_patterns: Files to download, or None for the whole repository
 
     Returns:
         Path to the downloaded model
@@ -51,6 +63,7 @@ def download_model(
         downloaded_path = snapshot_download(
             repo_id=repo_id,
             local_dir=local_dir,
+            allow_patterns=allow_patterns,
         )
         print(f"{description} downloaded successfully to {downloaded_path}")
         return downloaded_path
