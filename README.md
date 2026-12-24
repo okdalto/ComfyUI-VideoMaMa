@@ -51,16 +51,16 @@ The path fields in the nodes are relative to `ComfyUI/models/VideoMaMa/`, and a 
 
 Loads the Stable Video Diffusion image encoder and VAE together with the VideoMaMa UNet.
 
-| Input | Type | Default | |
+| Input | Type | Default | Meaning |
 |---|---|---|---|
 | `base_model_path` | STRING | `checkpoints/stabilityai/stable-video-diffusion-img2vid-xt` | Stable Video Diffusion folder |
 | `unet_checkpoint_path` | STRING | `checkpoints/VideoMaMa` | VideoMaMa folder |
-| `precision` | `fp16`, `bf16` | `fp16` | |
+| `precision` | `fp16`, `bf16` | `fp16` | Number format the models run in |
 | `enable_model_cpu_offload` | BOOLEAN | on | Keeps each model on the CPU until its step |
 | `vae_encode_chunk_size` | INT, 1–25 | 4 | Frames the VAE encodes and decodes at once. Lower uses less VRAM and is slower |
-| `attention_mode` | `auto`, `xformers`, `sdpa`, `none` | `auto` | `auto` tries xformers, then PyTorch SDPA |
-| `enable_vae_tiling` | BOOLEAN | off | |
-| `enable_vae_slicing` | BOOLEAN | on | |
+| `attention_mode` | `auto`, `xformers`, `sdpa`, `none` | `auto` | Attention used in the UNet. `auto` tries xformers, then PyTorch SDPA; `none` keeps the diffusers default |
+| `enable_vae_tiling` | BOOLEAN | off | No effect so far: diffusers has no tiling for this VAE |
+| `enable_vae_slicing` | BOOLEAN | on | No effect so far, for the same reason. Use `vae_encode_chunk_size` instead |
 
 Output: `VIDEOMAMA_PIPELINE`.
 
@@ -68,12 +68,12 @@ Output: `VIDEOMAMA_PIPELINE`.
 
 Turns a rough mask into a matte for every frame.
 
-| Input | Type | Default | |
+| Input | Type | Default | Meaning |
 |---|---|---|---|
-| `pipeline` | VIDEOMAMA_PIPELINE | | |
+| `pipeline` | VIDEOMAMA_PIPELINE | | From the Pipeline Loader |
 | `images` | IMAGE | | Video frames |
-| `masks` | MASK | | One mask per frame |
-| `seed` | INT | 42 | |
+| `masks` | MASK | | Rough mask of the subject, one per frame |
+| `seed` | INT | 42 | Random seed for the starting noise |
 | `max_resolution` | INT, 256–2048 | 1024 | Longest side while processing. The aspect ratio is kept and both sides are rounded down to a multiple of 8, so 1920x1080 runs at 1024x576 |
 | `fps` | INT, 1–60 | 7 | Stable Video Diffusion conditioning value |
 | `motion_bucket_id` | INT, 1–255 | 127 | Stable Video Diffusion conditioning value |
@@ -85,10 +85,10 @@ Output: `MASK`, resized back to the input resolution.
 
 Tracks an object through the video from points placed on the first frame.
 
-| Input | Type | Default | |
+| Input | Type | Default | Meaning |
 |---|---|---|---|
 | `images` | IMAGE | | Video frames |
-| `checkpoint_path` | STRING | `checkpoints/sam2/sam2.1_hiera_large.pt` | |
+| `checkpoint_path` | STRING | `checkpoints/sam2/sam2.1_hiera_large.pt` | SAM2 checkpoint, downloaded if it is missing |
 | `config_name` | STRING | `configs/sam2.1/sam2.1_hiera_l.yaml` | Picks the model size: `_l`, `_b+`, `_s` or `_t`. Change `checkpoint_path` to match |
 
 Output: `MASK`.
@@ -104,7 +104,7 @@ Click **Select Points** on the node to place the points:
 
 The selector uses the preview or last output of the connected node if there is one, otherwise the first frame of the video in the ComfyUI `input` folder. Videos given by an absolute path are not read; without any image you place the points on an empty grid.
 
-## Example workflow
+## Example workflows
 
 [`examples/VideoMaMa_simple_example.json`](examples/VideoMaMa_simple_example.json): load a video, make masks with SAM2, run VideoMaMa, save both as video. Drag it into ComfyUI and pick your own video in the Load Video node; the clip it was saved with is not in this repository. It uses only these nodes and ComfyUI's own.
 
@@ -133,10 +133,12 @@ Handling of masks from other nodes, the attention and VAE memory options and the
 
 | Part | License |
 |---|---|
-| Code in this repository | [CC BY-NC 4.0](LICENSE), non-commercial use only, as in the original VideoMaMa code |
+| Code in this repository | [CC BY-NC 4.0](LICENSE), as in the original VideoMaMa code |
 | VideoMaMa weights | [Stability AI Community License](https://huggingface.co/SammyLim/VideoMaMa) |
 | Stable Video Diffusion XT weights | [Stability AI Community License](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt/blob/main/LICENSE.md) |
 | SAM2 code and checkpoints | [Apache-2.0](https://github.com/facebookresearch/sam2/blob/main/LICENSE) |
+
+The code may only be used non-commercially. The Stability AI license has its own conditions for commercial use of the weights: registration, and a separate license above US $1,000,000 in annual revenue.
 
 `pipeline_svd_mask.py` comes from [cvlab-kaist/VideoMaMa](https://github.com/cvlab-kaist/VideoMaMa) and was changed for ComfyUI (CPU offload, chunked VAE, attention options, progress bar). Its pipeline classes follow the Stable Video Diffusion pipeline of [Hugging Face diffusers](https://github.com/huggingface/diffusers) (Apache-2.0).
 
