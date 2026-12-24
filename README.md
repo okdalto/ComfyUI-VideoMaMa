@@ -15,7 +15,7 @@ cd ComfyUI-VideoMaMa
 pip install -r requirements.txt
 ```
 
-Restart ComfyUI. The nodes are in the **VideoMaMa** category. You need Python 3.10+, PyTorch 2.0+ and a CUDA GPU.
+Restart ComfyUI. The nodes are in the **VideoMaMa** category. Run `pip` in the Python environment ComfyUI uses. You need Python 3.10+, PyTorch 2.0+ and a CUDA GPU.
 
 ### SAM2 (optional)
 
@@ -53,14 +53,14 @@ Loads the Stable Video Diffusion image encoder and VAE together with the VideoMa
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `base_model_path` | STRING | `checkpoints/stabilityai/stable-video-diffusion-img2vid-xt` | Stable Video Diffusion folder |
-| `unet_checkpoint_path` | STRING | `checkpoints/VideoMaMa` | VideoMaMa folder |
-| `precision` | `fp16`, `bf16` | `fp16` | Number format the models run in |
-| `enable_model_cpu_offload` | BOOLEAN | on | Keeps each model on the CPU until its step |
-| `vae_encode_chunk_size` | INT, 1–25 | 4 | Frames the VAE encodes and decodes at once. Lower uses less VRAM and is slower |
-| `attention_mode` | `auto`, `xformers`, `sdpa`, `none` | `auto` | Attention used in the UNet. `auto` tries xformers, then PyTorch SDPA; `none` keeps the diffusers default |
-| `enable_vae_tiling` | BOOLEAN | off | No effect so far: diffusers has no tiling for this VAE |
-| `enable_vae_slicing` | BOOLEAN | on | No effect so far, for the same reason. Use `vae_encode_chunk_size` instead |
+| `base_model_path` | STRING | `checkpoints/stabilityai/stable-video-diffusion-img2vid-xt` | Stable Video Diffusion folder. |
+| `unet_checkpoint_path` | STRING | `checkpoints/VideoMaMa` | VideoMaMa folder. |
+| `precision` | `fp16`, `bf16` | `fp16` | Number format the models run in. |
+| `enable_model_cpu_offload` | BOOLEAN | on | Keeps each model on the CPU until its step. |
+| `vae_encode_chunk_size` | INT, 1–25 | 4 | Frames the VAE encodes and decodes at once. Lower uses less VRAM and is slower. |
+| `attention_mode` | `auto`, `xformers`, `sdpa`, `none` | `auto` | Attention used in the UNet. `auto` tries xformers, then PyTorch SDPA; `none` keeps the diffusers default. |
+| `enable_vae_tiling` | BOOLEAN | off | No effect so far: diffusers has no tiling for this VAE. |
+| `enable_vae_slicing` | BOOLEAN | on | No effect so far, for the same reason. Use `vae_encode_chunk_size` instead. |
 
 Output: `VIDEOMAMA_PIPELINE`.
 
@@ -70,14 +70,14 @@ Turns a rough mask into a matte for every frame.
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `pipeline` | VIDEOMAMA_PIPELINE | | From the Pipeline Loader |
-| `images` | IMAGE | | Video frames |
-| `masks` | MASK | | Rough mask of the subject, one per frame |
-| `seed` | INT | 42 | Random seed for the starting noise |
-| `max_resolution` | INT, 256–2048 | 1024 | Longest side while processing. The aspect ratio is kept and both sides are rounded down to a multiple of 8, so 1920x1080 runs at 1024x576 |
-| `fps` | INT, 1–60 | 7 | Stable Video Diffusion conditioning value |
-| `motion_bucket_id` | INT, 1–255 | 127 | Stable Video Diffusion conditioning value |
-| `noise_aug_strength` | FLOAT, 0–1 | 0.0 | Stable Video Diffusion conditioning value |
+| `pipeline` | VIDEOMAMA_PIPELINE | | From the Pipeline Loader. |
+| `images` | IMAGE | | Video frames. |
+| `masks` | MASK | | Rough mask of the subject, one per frame. |
+| `seed` | INT | 42 | Random seed for the starting noise. |
+| `max_resolution` | INT, 256–2048 | 1024 | Longest side while processing. The aspect ratio is kept and both sides are rounded down to a multiple of 8, so 1920x1080 runs at 1024x576. |
+| `fps` | INT, 1–60 | 7 | Stable Video Diffusion conditioning value. |
+| `motion_bucket_id` | INT, 1–255 | 127 | Stable Video Diffusion conditioning value. |
+| `noise_aug_strength` | FLOAT, 0–1 | 0.0 | Stable Video Diffusion conditioning value. |
 
 Output: `MASK`, resized back to the input resolution.
 
@@ -87,9 +87,9 @@ Tracks an object through the video from points placed on the first frame.
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `images` | IMAGE | | Video frames |
-| `checkpoint_path` | STRING | `checkpoints/sam2/sam2.1_hiera_large.pt` | SAM2 checkpoint, downloaded if it is missing |
-| `config_name` | STRING | `configs/sam2.1/sam2.1_hiera_l.yaml` | Picks the model size: `_l`, `_b+`, `_s` or `_t`. Change `checkpoint_path` to match |
+| `images` | IMAGE | | Video frames. |
+| `checkpoint_path` | STRING | `checkpoints/sam2/sam2.1_hiera_large.pt` | SAM2 checkpoint, downloaded if it is missing. |
+| `config_name` | STRING | `configs/sam2.1/sam2.1_hiera_l.yaml` | Picks the model size: `_l`, `_b+`, `_s` or `_t`. Change `checkpoint_path` to match. |
 
 Output: `MASK`.
 
@@ -113,6 +113,7 @@ The selector uses the preview or last output of the connected node if there is o
 - All frames go through the UNet in one pass, so VRAM grows with both `max_resolution` and the number of frames. There is no windowed mode yet ([#4](https://github.com/okdalto/ComfyUI-VideoMaMa/issues/4)).
 - In [#3](https://github.com/okdalto/ComfyUI-VideoMaMa/issues/3) a user ran out of memory at 1280 on a 24 GB card. Another user works around it by feeding small batches; the first user then saw flicker around hair and body edges with that.
 - The number of masks must equal the number of images, otherwise the sampler stops with an error.
+- The loader only checks that a model folder exists. If a download was interrupted, delete that folder and run the loader again.
 
 ## Credits and citation
 
