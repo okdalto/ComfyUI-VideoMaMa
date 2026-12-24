@@ -16,31 +16,29 @@ WEB_DIRECTORY = "./web/js"
 
 # Register server routes for video frame extraction
 try:
-    import os
     import io
     import folder_paths
     from aiohttp import web
     from server import PromptServer
+    from .utils.video_path import resolve_input_video, parse_frame_index
 
     @PromptServer.instance.routes.get("/videomama/video_frame")
     async def get_video_frame(request):
-        """Extract first frame from a video file and return as JPEG image."""
-        filename = request.query.get("filename", "")
-        frame_index = int(request.query.get("frame", 0))
+        """Return one frame of a video in the ComfyUI input directory as a JPEG image."""
+        frame_index = parse_frame_index(request.query.get("frame", "0"))
+        if frame_index is None:
+            return web.Response(status=400, text="Invalid frame parameter")
 
-        if not filename:
-            return web.Response(status=400, text="Missing filename parameter")
-
-        # Find the video file in ComfyUI input directory
-        input_dir = folder_paths.get_input_directory()
-        video_path = os.path.join(input_dir, filename)
-
-        if not os.path.exists(video_path):
-            return web.Response(status=404, text=f"Video file not found: {filename}")
+        # Same answer for "not there" and "not allowed", and never repeat the requested path
+        video_path = resolve_input_video(
+            folder_paths.get_input_directory(),
+            request.query.get("filename", "")
+        )
+        if video_path is None:
+            return web.Response(status=404, text="Video not found in the ComfyUI input directory")
 
         try:
             import cv2
-            import numpy as np
             from PIL import Image
 
             # Open video and extract frame
@@ -70,16 +68,15 @@ try:
             return web.Response(
                 body=img_bytes.read(),
                 content_type='image/jpeg',
-                headers={
-                    'Cache-Control': 'public, max-age=3600',
-                    'Access-Control-Allow-Origin': '*'
-                }
+                headers={'Cache-Control': 'private, max-age=3600'}
             )
 
         except ImportError as e:
-            return web.Response(status=500, text=f"Missing dependency: {e}")
+            print(f"[VideoMaMa] Missing dependency for the frame preview: {e}")
+            return web.Response(status=500, text="Missing dependency, see the ComfyUI console")
         except Exception as e:
-            return web.Response(status=500, text=f"Error extracting frame: {e}")
+            print(f"[VideoMaMa] Error extracting frame: {e}")
+            return web.Response(status=500, text="Error extracting frame, see the ComfyUI console")
 
     print("[VideoMaMa] Registered /videomama/video_frame API endpoint")
 

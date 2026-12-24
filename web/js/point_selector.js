@@ -152,7 +152,7 @@ class SAM2PointEditor {
                 // Look for images in the output
                 if (nodeOutput.images && nodeOutput.images.length > 0) {
                     const imageInfo = nodeOutput.images[0];
-                    const url = `/view?filename=${encodeURIComponent(imageInfo.filename)}&subfolder=${encodeURIComponent(imageInfo.subfolder || "")}&type=${imageInfo.type || "output"}`;
+                    const url = `/view?filename=${encodeURIComponent(imageInfo.filename)}&subfolder=${encodeURIComponent(imageInfo.subfolder || "")}&type=${encodeURIComponent(imageInfo.type || "output")}`;
                     return await this.tryLoadImage(url, "history API");
                 }
             }
