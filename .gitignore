@@ -41,6 +41,9 @@ checkpoints/
 *.pt
 *.bin
 
+# SAM2 clone made inside this folder by versions up to 1.0.2
+/sam2/
+
 # Config files (optional, uncomment if needed)
 # configs/
 

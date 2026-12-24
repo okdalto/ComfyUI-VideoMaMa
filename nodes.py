@@ -21,10 +21,7 @@ from .utils import (
     download_model,
     download_file,
     get_sam2_model_info,
-    HF_HUB_AVAILABLE,
-    SAM2_AVAILABLE,
-    build_sam2_video_predictor,
-    get_sam2_module,
+    get_sam2,
 )
 
 
@@ -323,49 +320,12 @@ class SAM2VideoMaskGenerator:
     FUNCTION = "generate_masks"
     CATEGORY = "VideoMaMa"
 
-    def _verify_sam2(self):
-        """Verify SAM2 is available and properly installed."""
-        if not SAM2_AVAILABLE:
-            raise RuntimeError(
-                "SAM2 is not available. Please install SAM2:\n"
-                "git clone https://github.com/facebookresearch/sam2.git && "
-                "cd sam2 && pip install -e ."
-            )
-
-        sam2 = get_sam2_module()
-        if sam2 is None:
-            raise RuntimeError("SAM2 module not loaded properly.")
-
-        sam2_path = Path(sam2.__file__).parent
-        sam2_configs_dir = sam2_path / "configs"
-
-        if not sam2_configs_dir.exists():
-            raise RuntimeError(
-                f"SAM2 configs directory not found at {sam2_configs_dir}\n"
-                f"Please restart ComfyUI to auto-install SAM2, or install manually:\n"
-                f"  git clone https://github.com/facebookresearch/sam2.git\n"
-                f"  cd sam2 && pip install -e ."
-            )
-
-        return sam2, sam2_path
-
     def _download_sam2_files(self, config_name: str, checkpoint_path: str):
-        """Download SAM2 config and checkpoint files."""
+        """Download the SAM2 checkpoint if needed. The config comes with the SAM2 package."""
         node_dir = Path(__file__).parent
         model_info = get_sam2_model_info(config_name)
 
         checkpoint_path_abs = str(node_dir / checkpoint_path)
-        config_local_dir = node_dir / "configs" / "sam2.1"
-        config_local_path = config_local_dir / model_info["config"]
-
-        # Download config
-        if not os.path.exists(config_local_path):
-            download_file(
-                repo_id=model_info["repo_id"],
-                filename=model_info["config"],
-                local_dir=str(config_local_dir),
-                description="SAM2 config"
-            )
 
         # Download checkpoint
         if not os.path.exists(checkpoint_path_abs):
@@ -377,16 +337,7 @@ class SAM2VideoMaskGenerator:
                 description="SAM2 checkpoint"
             )
 
-        return checkpoint_path_abs, config_local_path, model_info["config"]
-
-    def _copy_config_to_sam2(self, sam2_path: Path, config_local_path: Path, config_filename: str):
-        """Copy config file to SAM2 package directory if needed."""
-        sam2_config_dest = sam2_path / "configs" / "sam2.1" / config_filename
-
-        if not os.path.exists(sam2_config_dest):
-            print(f"Copying config to SAM2 package: {sam2_config_dest}")
-            os.makedirs(os.path.dirname(sam2_config_dest), exist_ok=True)
-            shutil.copy(str(config_local_path), str(sam2_config_dest))
+        return checkpoint_path_abs, model_info["config"]
 
     def _parse_points(self, points_x: str, points_y: str, labels: str):
         """Parse point coordinates and labels from strings."""
@@ -420,15 +371,11 @@ class SAM2VideoMaskGenerator:
         # Create progress bar (2 + num_frames steps: prepare, load model, propagate each frame)
         pbar = ProgressBar(2 + num_frames)
 
-        # Verify SAM2 installation
-        sam2, sam2_path = self._verify_sam2()
+        # Stop here with install steps if SAM2 is missing
+        build_sam2_video_predictor = get_sam2()
 
         # Download required files
-        checkpoint_path_abs, config_local_path, config_filename = \
-            self._download_sam2_files(config_name, checkpoint_path)
-
-        # Copy config to SAM2 package
-        self._copy_config_to_sam2(sam2_path, config_local_path, config_filename)
+        checkpoint_path_abs, config_filename = self._download_sam2_files(config_name, checkpoint_path)
 
         # Parse points
         points, label_list = self._parse_points(points_x, points_y, labels)
@@ -516,14 +463,11 @@ class SAM2VideoMaskGenerator:
 NODE_CLASS_MAPPINGS = {
     "VideoMaMaPipelineLoader": VideoMaMaPipelineLoader,
     "VideoMaMaSampler": VideoMaMaSampler,
+    "SAM2VideoMaskGenerator": SAM2VideoMaskGenerator,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "VideoMaMaPipelineLoader": "VideoMaMa Pipeline Loader",
     "VideoMaMaSampler": "VideoMaMa Sampler",
+    "SAM2VideoMaskGenerator": "SAM2 Video Mask Generator",
 }
-
-# Add SAM2 node if available
-if SAM2_AVAILABLE:
-    NODE_CLASS_MAPPINGS["SAM2VideoMaskGenerator"] = SAM2VideoMaskGenerator
-    NODE_DISPLAY_NAME_MAPPINGS["SAM2VideoMaskGenerator"] = "SAM2 Video Mask Generator"
