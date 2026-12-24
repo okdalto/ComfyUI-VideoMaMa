@@ -1,6 +1,6 @@
 [project]
 name = "ComfyUI-VideoMaMa"
-description = "ComfyUI custom node implementation of VideoMaMa for video matting with mask conditioning."
+description = "ComfyUI nodes for VideoMaMa: mask-guided video matting, with a SAM2 node and a point selector for making the input mask."
 version = "1.0.3"
 license = {file = "LICENSE"} 
 # classifiers = [
