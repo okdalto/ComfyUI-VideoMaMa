@@ -4,7 +4,7 @@ Video matting with mask conditioning for ComfyUI
 
 Installation:
     cd /path/to/ComfyUI/custom_nodes/
-    git clone https://github.com/your-repo/VideoMaMa.git
+    git clone https://github.com/okdalto/ComfyUI-VideoMaMa.git
 
 Then restart ComfyUI and the nodes will appear under the "VideoMaMa" category.
 """

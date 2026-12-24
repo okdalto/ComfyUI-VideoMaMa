@@ -33,7 +33,7 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/okdalto/ComfyUI-VideoMaMa"
 #  Used by Comfy Registry https://registry.comfy.org
-Documentation = "https://github.com/okdalto/ComfyUI-VideoMaMa/wiki"
+Documentation = "https://github.com/okdalto/ComfyUI-VideoMaMa#readme"
 "Bug Tracker" = "https://github.com/okdalto/ComfyUI-VideoMaMa/issues"
 
 [tool.comfy]
