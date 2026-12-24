@@ -3,7 +3,6 @@ ComfyUI Custom Nodes for VideoMaMa
 Provides video matting capabilities with mask conditioning
 """
 
-import os
 import torch
 import numpy as np
 from PIL import Image
@@ -21,6 +20,7 @@ from .utils import (
     download_model,
     download_file,
     get_sam2_model_info,
+    locate_model,
     get_sam2,
 )
 
@@ -84,10 +84,9 @@ class VideoMaMaPipelineLoader:
         """Load the VideoMaMa inference pipeline"""
         weight_dtype = torch.float16 if precision == "fp16" else torch.bfloat16
 
-        # Get absolute paths relative to this node's directory
-        node_dir = Path(__file__).parent
-        base_model_path = str(node_dir / base_model_path)
-        unet_checkpoint_path = str(node_dir / unet_checkpoint_path)
+        # ComfyUI/models/VideoMaMa, or this node's checkpoints/ folder if the models are already there
+        base_model_path = str(locate_model(base_model_path))
+        unet_checkpoint_path = str(locate_model(unet_checkpoint_path))
 
         # Auto-download models if not exists
         base_model_path = download_model(
@@ -322,22 +321,18 @@ class SAM2VideoMaskGenerator:
 
     def _download_sam2_files(self, config_name: str, checkpoint_path: str):
         """Download the SAM2 checkpoint if needed. The config comes with the SAM2 package."""
-        node_dir = Path(__file__).parent
         model_info = get_sam2_model_info(config_name)
+        checkpoint = locate_model(checkpoint_path)
 
-        checkpoint_path_abs = str(node_dir / checkpoint_path)
-
-        # Download checkpoint
-        if not os.path.exists(checkpoint_path_abs):
-            os.makedirs(os.path.dirname(checkpoint_path_abs), exist_ok=True)
-            download_file(
+        if not checkpoint.exists():
+            checkpoint = download_file(
                 repo_id=model_info["repo_id"],
                 filename=model_info["checkpoint"],
-                local_dir=os.path.dirname(checkpoint_path_abs),
+                local_dir=str(checkpoint.parent),
                 description="SAM2 checkpoint"
             )
 
-        return checkpoint_path_abs, model_info["config"]
+        return str(checkpoint), model_info["config"]
 
     def _parse_points(self, points_x: str, points_y: str, labels: str):
         """Parse point coordinates and labels from strings."""
