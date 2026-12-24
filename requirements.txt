@@ -25,6 +25,6 @@ tqdm>=4.65.0
 opencv-python>=4.8.0
 
 # Optional: SAM2 for video mask generation
-# Install separately:
+# Install separately, in a folder outside ComfyUI:
 #   git clone https://github.com/facebookresearch/sam2
 #   cd sam2 && pip install -e .

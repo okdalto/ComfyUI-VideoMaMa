@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Callable
 
 INSTALL_STEPS = (
-    "Install the official SAM2 package with the Python that runs ComfyUI:\n"
+    "Install the official SAM2 package with the Python that runs ComfyUI, in a folder outside ComfyUI:\n"
     "  git clone https://github.com/facebookresearch/sam2.git\n"
     "  cd sam2\n"
     "  pip install -e .\n"
@@ -38,10 +38,18 @@ def import_sam2() -> bool:
 
     try:
         import sam2
+        # No __init__.py: a folder named sam2 next to ComfyUI's main.py, usually the cloned
+        # repository, is found before the installed package (which is sam2/sam2 inside it)
+        if getattr(sam2, "__file__", None) is None:
+            _sam2_error = (
+                f"The folder {list(sam2.__path__)[0]} hides the SAM2 package. Move it out of ComfyUI. "
+                "If it is the cloned sam2 repository, run pip install -e . in it again."
+            )
+            return False
         from sam2.build_sam import build_sam2_video_predictor
         sam2_path = Path(sam2.__file__).parent
     except ModuleNotFoundError as e:
-        if not (e.name or "").startswith("sam2"):
+        if e.name != "sam2":
             _sam2_error = f"SAM2 could not be imported: {e}."
         return False
     except Exception as e:

@@ -21,7 +21,7 @@ Restart ComfyUI. The nodes are in the **VideoMaMa** category. You need Python 3.
 
 Only the SAM2 Video Mask Generator node needs SAM2. You can also feed masks from any other node and skip this step.
 
-Install it with the same Python that runs ComfyUI, in a folder outside `custom_nodes`, then restart ComfyUI:
+Install it with the same Python that runs ComfyUI, in a folder outside ComfyUI, then restart ComfyUI:
 
 ```bash
 git clone https://github.com/facebookresearch/sam2.git
@@ -29,7 +29,7 @@ cd sam2
 pip install -e .
 ```
 
-SAM2 itself asks for PyTorch 2.5.1 or newer. Up to version 1.0.2 this node cloned and installed SAM2 by itself when ComfyUI started. It no longer does; a copy it already made in `ComfyUI-VideoMaMa/sam2` is still used.
+A clone placed directly in the ComfyUI folder hides the installed package. SAM2 itself asks for PyTorch 2.5.1 or newer. Up to version 1.0.2 this node cloned and installed SAM2 by itself when ComfyUI started. It no longer does; a copy it already made in `ComfyUI-VideoMaMa/sam2` is still used.
 
 ## Models
 
