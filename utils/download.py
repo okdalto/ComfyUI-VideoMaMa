@@ -51,7 +51,6 @@ def download_model(
         downloaded_path = snapshot_download(
             repo_id=repo_id,
             local_dir=local_dir,
-            local_dir_use_symlinks=False,
         )
         print(f"{description} downloaded successfully to {downloaded_path}")
         return downloaded_path
@@ -107,7 +106,6 @@ def download_file(
             repo_id=repo_id,
             filename=filename,
             local_dir=local_dir,
-            local_dir_use_symlinks=False,
         )
         print(f"{description} downloaded successfully to {local_path}")
         return local_path
