@@ -102,7 +102,7 @@ Click **Select Points** on the node to place the points:
 - `+` and `-` switch what a left click adds.
 - **Save** keeps the points, **Cancel** or Esc drops the changes, **Clear All** removes every point.
 
-The selector shows the first frame of a video from the ComfyUI `input` folder. Copy a video stored anywhere else into `input` first, otherwise the points have to be placed on an empty grid.
+The selector uses the preview or last output of the connected node if there is one, otherwise the first frame of the video in the ComfyUI `input` folder. Videos given by an absolute path are not read; without any image you place the points on an empty grid.
 
 ## Example workflow
 
@@ -111,7 +111,7 @@ The selector shows the first frame of a video from the ComfyUI `input` folder. C
 ## Known issues
 
 - All frames go through the UNet in one pass, so VRAM grows with both `max_resolution` and the number of frames. There is no windowed mode yet ([#4](https://github.com/okdalto/ComfyUI-VideoMaMa/issues/4)).
-- In [#3](https://github.com/okdalto/ComfyUI-VideoMaMa/issues/3) a user ran out of memory at 1280 on a 24 GB card. Another works around it by feeding small batches, and a third reports flicker between batches.
+- In [#3](https://github.com/okdalto/ComfyUI-VideoMaMa/issues/3) a user ran out of memory at 1280 on a 24 GB card. Another user works around it by feeding small batches; the first user then saw flicker around hair and body edges with that.
 - The number of masks must equal the number of images, otherwise the sampler stops with an error.
 
 ## Credits and citation
