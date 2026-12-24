@@ -1,4 +1,9 @@
 # pipeline_svd_masked.py
+#
+# From https://github.com/cvlab-kaist/VideoMaMa (pipeline_svd_mask.py), CC BY-NC 4.0, see LICENSE.
+# The StableVideoDiffusion pipeline classes follow Hugging Face diffusers (Apache-2.0).
+# Changed for ComfyUI: CPU offload, chunked VAE encoding and decoding, VAE tiling/slicing and
+# attention options, progress bar; only the VAE mask conditioning is kept.
 
 import inspect
 from dataclasses import dataclass
